@@ -3,7 +3,15 @@
   "version": "0.1.0",
   "description": "Review and redact sensitive details in logs before sharing them.",
   "license": "MIT",
-  "private": true,
+  "homepage": "https://v33rd3v3l0p3r-google.github.io/logrinse/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/v33rd3v3l0p3r-google/logrinse.git"
+  },
+  "bugs": { "url": "https://github.com/v33rd3v3l0p3r-google/logrinse/issues" },
+  "keywords": ["log-redaction", "privacy", "cli", "pii", "logs", "offline"],
+  "files": ["cli.js", "redact.js", "logrinse.html", "SECURITY.md"],
+  "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
   "bin": { "logrinse": "cli.js" },
   "main": "redact.js",
   "engines": { "node": ">=20" },

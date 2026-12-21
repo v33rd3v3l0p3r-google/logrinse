@@ -2,9 +2,9 @@
 
 Clean a stack trace before you paste it into a public issue. Logrinse replaces common sensitive values with numbered labels so a maintainer can still follow a request across retries.
 
-**Try it offline.** Download [logrinse.html](./logrinse.html) using GitHub’s **Download raw file** button, then open it in a modern browser. The sample uses fictional data. No server, account or package installation is needed.
+[Open Logrinse in your browser](https://v33rd3v3l0p3r-google.github.io/logrinse/) or [download the offline app](https://github.com/v33rd3v3l0p3r-google/logrinse/releases/latest/download/logrinse.html). The sample uses fictional data. No server, account or package installation is needed to use the downloaded file.
 
-![A sample checkout error with seven highlighted details and their replacements](docs/preview.png)
+![A sample checkout error with seven highlighted details and their replacements](https://raw.githubusercontent.com/v33rd3v3l0p3r-google/logrinse/main/docs/preview.png)
 
 ## Why keep the numbers?
 
@@ -28,7 +28,15 @@ The page processes text locally. It has no analytics, external assets or applica
 
 ## Use the command line
 
-From a checkout with Node.js 20 or newer, run any of these commands. No dependencies are required.
+With Node.js 20 or newer, run Logrinse on a local file or pipe text into it.
+
+```sh
+npx logrinse --help
+npx logrinse server.log > clean.log
+echo "Contact demo@example.org" | npx logrinse
+```
+
+For regular use, install once with `npm install --global logrinse` and run `logrinse server.log`. To use the CLI from a source checkout, run any of these commands.
 
 ```sh
 node cli.js examples/demo.log
@@ -61,6 +69,6 @@ Usage and file errors return 2. The CLI reads the entire input into memory. Spli
 
 ## Development
 
-Run `node --test` for the engine and CLI. Rebuild the standalone page with `node build.js`. See the [contribution guide](CONTRIBUTING.md) for a walkthrough of a rule change and [security guidance](SECURITY.md) for reporting issues.
+In a [source checkout](https://github.com/v33rd3v3l0p3r-google/logrinse), run `node --test` for the engine and CLI. Rebuild the standalone page with `node build.js`. See the [contribution guide](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/CONTRIBUTING.md) for a walkthrough of a rule change and [security guidance](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/SECURITY.md) for reporting issues.
 
-[MIT license](LICENSE)
+[MIT license](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/LICENSE)

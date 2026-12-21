@@ -1,4 +1,6 @@
 node_modules/
+*.tgz
+.npmrc
 .env*
 *.log
 !examples/demo.log
