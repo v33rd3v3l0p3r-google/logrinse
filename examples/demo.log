@@ -1,0 +1,12 @@
+10:42:08  INFO   Starting checkout service
+10:42:08  INFO   Listening on 192.0.2.42:8080
+10:42:09  DEBUG  POST /api/checkout
+                 user: mira@example.com
+                 Authorization: Bearer demo_token_123456
+
+10:42:10  ERROR  Payment request timed out
+  at charge (C:\Users\Mira\shop\pay.js:42:8)
+  at submit (C:\Users\Mira\shop\cart.js:91:3)
+
+10:42:11  WARN   Retrying for mira@example.com
+10:42:12  ERROR  Connection refused by 192.0.2.42

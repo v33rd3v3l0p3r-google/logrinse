@@ -1,0 +1,14 @@
+{
+  "name": "logrinse",
+  "version": "0.1.0",
+  "description": "Review and redact sensitive details in logs before sharing them.",
+  "license": "MIT",
+  "private": true,
+  "bin": { "logrinse": "cli.js" },
+  "main": "redact.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.js"
+  }
+}
