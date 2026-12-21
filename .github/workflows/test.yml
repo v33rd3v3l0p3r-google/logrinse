@@ -18,4 +18,4 @@ jobs:
           node-version: ${{ matrix.node }}
       - run: node --test
       - run: node build.js
-      - run: git diff --exit-code -- logrinse.html
+      - run: git diff --exit-code -- logrinse.html docs/index.html

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Logrinse · Local log redactor</title>
+<style>*{box-sizing:border-box}
+:root{font:15px "Segoe UI",system-ui,sans-serif;color:#191c30;background:#f6f7fb;--line:#e2e4ee;--muted:#636a81;--accent:#6042db;--mono:13px/23px Consolas,"Liberation Mono",monospace}
+body,h1,h2,p,pre{margin:0}
+.wrap{width:min(1216px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,.brand,.privacy,button,.intro,.controls,.bar,.foot,.foot p,#rules,i{display:flex;align-items:center}
+.top{height:73px;gap:21px}
+.brand{font-weight:750;font-size:23px;letter-spacing:-1px;gap:10px;margin-right:auto}
+.privacy{font-size:14px;color:#207659;gap:7px;border-right:1px solid var(--line);padding-right:21px;font-weight:600}
+i{flex-shrink:0}
+button{background:white;font:600 14px "Segoe UI",system-ui,sans-serif;color:#383e55;gap:8px;justify-content:center;padding:0 16px;height:42px;border:1px solid #d7dae6;border-radius:9px;cursor:pointer;box-shadow:0 1px 2px #11132d08}
+button:hover{background:#f1f0fa;border-color:#bbb8d6}
+button:focus-visible,textarea:focus-visible,pre:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button:disabled{opacity:.5;cursor:default}
+.plain{padding:0;height:32px;border:none;background:transparent;color:var(--muted);box-shadow:none}
+.plain:hover{background:transparent;color:var(--accent)}
+.primary{background:var(--accent);color:white;border-color:transparent}
+.primary:hover{background:#4e32be}
+.intro,.foot{justify-content:space-between;gap:20px;flex-wrap:wrap}
+.intro{margin:37px 0 26px}
+h1{font-size:clamp(29px,3vw,36px);font-weight:700;letter-spacing:-1.45px;line-height:1.2;margin-bottom:7px}
+p{color:var(--muted);line-height:1.55}
+.controls{gap:9px}
+#save{padding:0;width:42px}
+.workspace{background:white;display:grid;grid-template-columns:1fr 1fr;border:1px solid #daddea;box-shadow:0 4px 16px #25235406,0 2px 4px #25235404;border-radius:16px;overflow:hidden}
+.pane{min-width:0}
+.pane+.pane{border-left:1px solid var(--line)}
+.bar{gap:9px;padding:0 20px;height:56px;border-bottom:1px solid var(--line)}
+.bar i{color:var(--muted)}
+.pane+.pane .bar i{color:var(--accent)}
+h2{font-weight:650;font-size:16px;letter-spacing:-.25px}
+.right{margin-left:auto}
+.bar button,.foot button{font-size:13px}
+#demo,#total{font-size:12px;font-weight:600;padding:3px 9px;border-radius:6px}
+#demo{color:#6753ba;background:#f1edff}
+#total{background:#def7ed;color:#176446}
+.editor{position:relative;height:clamp(322px,41vh,500px);background:#fdfdff}
+.editor:focus-within{background:white}
+.editor pre,.editor textarea{position:absolute;inset:0 0 0 43px;font:var(--mono);font-variant-ligatures:none;tab-size:4;padding:17px 15px 24px 10px;white-space:pre;border:0;overflow:auto;color:#333850;resize:none;width:calc(100% - 43px);height:100%;margin:0}
+.editor .numbers{inset:0 auto 0 0;overflow:hidden;width:43px;text-align:right;color:#969db1;padding-right:6px;user-select:none}
+#overlay{overflow:hidden;pointer-events:none}
+#raw{background:transparent;color:transparent;caret-color:#222}
+#raw::selection{background:#8974ff47;color:transparent}
+#raw::placeholder,#clean:empty::after{color:#858ba0}
+#clean:empty::after{content:"The cleaned text will appear here."}
+mark{background:#ffead6;color:#a1410c;border-radius:4px}
+#clean mark{background:#daf6eb;color:#07634f}
+.settings{border-top:1px solid var(--line);grid-column:1/-1;padding:0 21px 21px}
+.settings .bar{border:none;padding:0;height:56px}
+#rules{flex-wrap:wrap;gap:10px}
+#rules button{height:36px;border-radius:8px;padding:0 11px;font-size:13px;font-weight:600}
+#rules button[aria-pressed=true]{color:#5033c1;background:#f5f3ff;border-color:#d9d2fc}
+#rules button[aria-pressed=true]:hover{background:#ece8ff}
+#rules span{border-radius:5px;padding:1px 6px;background:#e6e0ff;font-size:12px}
+#rules [aria-pressed=false] span{background:#eef0f5}
+#rules #custom{border-style:dashed}
+#customBox{margin-top:17px;color:var(--muted);font-size:14px}
+#terms{display:block;resize:vertical;margin-top:8px;width:100%;border:1px solid var(--line);padding:9px;border-radius:6px;font:var(--mono)}
+.foot{margin:13px 0 30px;gap:6px}
+.foot p{gap:7px;font-size:13px}
+#markdown{color:var(--accent)}
+#notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);color:white;background:#21243a;padding:12px 20px;border-radius:10px;box-shadow:0 4px 25px #27235b20}
+dialog{border:none;border-radius:18px;width:min(92%,480px);padding:29px;color:inherit}
+dialog::backdrop{background:#17103366}
+dialog h2{font-size:23px}
+dialog p{margin-top:15px}
+.small{font-size:13px}
+#close{float:right}
+@media(max-width:900px){
+.workspace{grid-template-columns:100%}
+.pane+.pane{border:none;border-top:1px solid var(--line)}
+.editor{height:245px}
+.intro{margin:23px 0 19px}
+.top{height:62px;gap:12px}
+.privacy{padding-right:0;border:none;font-size:12px}
+.brand{font-size:20px;gap:6px}
+.brand svg{width:31px}
+#help{font-size:0;gap:0;width:26px}
+.controls{width:100%}
+.controls button{padding:0 9px;flex:auto;font-size:13px;gap:5px}
+#save{flex:none}
+.bar{padding:0 12px;height:48px}
+.settings{padding:0 12px 14px}
+#rules{gap:6px}
+.editor pre,.editor textarea{left:32px;width:calc(100% - 32px);font-size:12px}
+.editor .numbers{width:32px}
+}
+@media(forced-colors:active){#overlay{visibility:hidden}#raw{color:CanvasText}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><svg viewBox="0 0 38 38" width="37" height="37" aria-hidden="true"><rect width="38" height="38" rx="11" fill="#6445eb"/><path d="M9 12h11M9 19h18M9 26h13" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/><path fill="#d8ffb9" d="M27 5q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6"/></svg>Logrinse</div>
+    <div class="privacy"><i data-icon="shield"></i>Runs locally</div>
+    <button class="plain" id="help"><i data-icon="help"></i>How it works</button>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div><h1>Redact your logs</h1>
+    <p>Hide sensitive details before sharing an error report or stack trace.</p></div>
+    <div class="controls">
+      <input type="file" hidden id="file" accept=".txt,.log,.json,.csv,.md,.yaml,.yml,text/*">
+      <button id="upload"><i data-icon="upload"></i>Open file</button>
+      <button id="copy" class="primary"><i data-icon="copy"></i><span>Copy clean log</span></button>
+      <button id="save" aria-label="Download clean log" title="Download clean log"><i data-icon="download"></i></button>
+    </div>
+  </div>
+  <section class="workspace" aria-label="Log comparison">
+    <div class="pane">
+      <div class="bar"><i data-icon="file"></i><h2 id="inputlabel">Original</h2><span id="demo">Sample</span>
+        <button class="plain right" id="clear">Clear</button>
+      </div>
+      <div class="editor">
+        <pre class="numbers" id="inlines" aria-hidden="true"></pre>
+        <pre id="overlay" aria-hidden="true"></pre>
+        <textarea id="raw" aria-labelledby="inputlabel" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" wrap="off" placeholder="Paste your log here or drop a file…"></textarea>
+      </div>
+    </div>
+    <div class="pane">
+      <div class="bar"><i data-icon="spark"></i><h2 id="outlabel">Clean log</h2>
+        <span id="total" class="right" aria-live="polite"></span>
+      </div>
+      <div class="editor">
+        <pre class="numbers" id="outlines" aria-hidden="true"></pre>
+        <pre tabindex="0" id="clean" aria-labelledby="outlabel"></pre>
+      </div>
+    </div>
+    <div class="settings">
+      <div class="bar"><i data-icon="settings"></i><h2>Redaction rules</h2>
+      <button id="reset" class="plain right">Reset rules</button></div>
+      <div id="rules"></div>
+      <div id="customBox" hidden>
+        <label for="terms">Also hide these exact words or phrases, one per line. Matching is case-sensitive.</label>
+        <textarea id="terms" rows="3" spellcheck="false" placeholder="internal.example.org"></textarea>
+      </div>
+    </div>
+  </section>
+  <div class="foot">
+    <p><i data-icon="info"></i>Review the clean log before sharing. Some details may go undetected.</p>
+    <button class="plain" id="markdown"><i data-icon="code"></i>Copy as Markdown</button>
+  </div>
+  <div role="status" id="notice" hidden></div>
+</main>
+<dialog id="guide">
+  <button class="plain" id="close" aria-label="Close help"><i data-icon="x"></i></button>
+  <h2>How Logrinse works</h2>
+  <p>Paste text into Original or open a UTF-8 file up to 1 MiB. Editing the sample replaces it when you select all first. The app runs in this tab, with no uploads or saved history.</p>
+  <p>Orange marks show matches. Green labels replace them. The same value gets the same label within one scan so you can follow a request across lines.</p>
+  <p>Switch off a rule to keep those values visible. Use Custom text for names, hostnames or project IDs. Copy as Markdown wraps the clean text in a code block for GitHub.</p>
+  <p><strong>Check the result.</strong> Patterns can miss sensitive data, including IPv6, unusual credentials and personal information. If a credential was already exposed, revoke or rotate it.</p>
+  <p class="small">Logrinse 0.1.0 · MIT license</p>
+</dialog>
+<script>'use strict';
+
+// One engine for the browser and Node. No state survives a scan.
+const Logrinse = (() => {
+  const labels = {
+    SECRET: 'Secrets', EMAIL: 'Emails', USER: 'Usernames',
+    IP: 'IP addresses', CUSTOM: 'Custom text'
+  };
+
+  // A capture group limits replacement to the sensitive part of a match.
+  const rules = [
+    ['SECRET', /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z0-9]+ )*PRIVATE KEY-----|$)/g],
+    ['SECRET', /\b(?:authorization|proxy-authorization)["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic|token)[ \t]+([^\s"',;]+)/gi],
+    ['SECRET', /\bBearer[ \t]+([^\s"',;]+)/gi],
+    ['SECRET', /\b(?:set-cookie|cookie)[ \t]*:[ \t]*([^\r\n]+)/gi],
+    ['SECRET', /\b[a-z][\w+.-]{0,24}:\/\/([^/\s?#@]+)@/gi],
+    ['SECRET', /(?<![\w-])(?:--)?(?:[\w-]+[_-])?(?:api[_-]?(?:key|token|secret)|(?:access|refresh|id)[_-]?token|access[_-]?key(?:[_-]?id)?|password|passwd|pwd|secret|token|auth|signature|session[_-]?id|(?:client|private|secret)[_-]?(?:key|secret)|authorization(?!["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic|token)[ \t]))["']?[ \t]*[:=][ \t]*(?:"((?:\\.|[^"\\\r\n])*)"|'((?:\\.|[^'\\\r\n])*)'|([^\s,;"'}\]]+))/gi],
+    ['SECRET', /--(?:password|api-key|token|client-secret)[ \t]+(?:"([^"\r\n]+)"|'([^'\r\n]+)'|(\S+))/gi],
+    ['SECRET', /\b(?:(?:gh[pousr]_|github_pat_|sk-(?:proj-|svcacct-)?|(?:sk|rk)_(?:live|test)_|xox[baprs]-)[\w-]{12,}|(?:AKIA|ASIA)[A-Z0-9]{16}|eyJ[\w-]{5,}\.[\w-]+\.[\w-]+)/g],
+    ['EMAIL', /(?<![\w.!#$%*+^_{}|~-])[\w.!#$%*+^_{}|~-]+@(?:[\w-]{1,63}\.)+[a-zA-Z]{2,63}\b/g],
+    ['USER', /(?:[a-z]:[\\/]+(?:Users|Documents and Settings)[\\/]+|\/(?:home|Users)\/)([^\\/\r\n"':<>|]+)/gi],
+    ['IP', /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?!\w|\.\d)/g]
+  ];
+
+  function redact(input, { skip = [], terms = [] } = {}) {
+    if (typeof input !== 'string') throw new TypeError('Expected text input');
+    const matches = [];
+    function add(type, start, length) {
+      if (!length) return;
+      if (matches.length >= 50000) throw new RangeError('Too many matches. Split this log into smaller parts.');
+      matches.push({ type, start, end: start + length });
+    }
+    for (const [type, pattern] of rules) {
+      if (skip.includes(type)) continue;
+      for (const match of input.matchAll(pattern)) {
+        const value = match.slice(1).find(v => v !== undefined) ?? match[0];
+        add(type, match.index + match[0].lastIndexOf(value), value.length);
+      }
+    }
+    for (const term of new Set(terms)) {
+      if (!term) continue;
+      let i = 0;
+      while ((i = input.indexOf(term, i)) !== -1) {
+        add('CUSTOM', i, term.length);
+        i += 1; // Include overlaps, e.g. "aaa" in "aaaa".
+      }
+    }
+
+    // Merge overlapping spans before replacement so no partial secret survives.
+    matches.sort((a, b) => a.start - b.start || b.end - a.end);
+    const spans = [];
+    for (const hit of matches) {
+      const last = spans.at(-1);
+      if (last && hit.start < last.end) {
+        last.end = Math.max(last.end, hit.end);
+        if (hit.type === 'SECRET') last.type = 'SECRET';
+      } else spans.push(hit);
+    }
+    const ids = new Map();
+    const counts = {};
+    let cursor = 0;
+    let text = '';
+    for (const hit of spans) {
+      const { type, start, end } = hit;
+      const value = input.slice(start, end);
+      if (!ids.has(type)) ids.set(type, new Map());
+      const group = ids.get(type);
+      if (!group.has(value)) group.set(value, group.size + 1);
+      counts[type] = (counts[type] || 0) + 1;
+      hit.alias = '[' + type + '_' + group.get(value) + ']';
+      text += input.slice(cursor, start) + hit.alias;
+      cursor = end;
+    }
+    return { text: text + input.slice(cursor), counts, spans };
+  }
+  return { labels, redact };
+})();
+
+if (typeof module !== 'undefined') module.exports = Logrinse;
+
+const sample = "10:42:08  INFO   Starting checkout service\n10:42:08  INFO   Listening on 192.0.2.42:8080\n10:42:09  DEBUG  POST /api/checkout\n                 user: mira@example.com\n                 Authorization: Bearer demo_token_123456\n\n10:42:10  ERROR  Payment request timed out\n  at charge (C:\\Users\\Mira\\shop\\pay.js:42:8)\n  at submit (C:\\Users\\Mira\\shop\\cart.js:91:3)\n\n10:42:11  WARN   Retrying for mira@example.com\n10:42:12  ERROR  Connection refused by 192.0.2.42";
+'use strict';
+const $ = id => document.getElementById(id);
+const paths = {
+  shield: 'M12 3 4 6v6q0 6 8 10 8-4 8-10V6z M8.5 12l2.5 2.5 5-5',
+  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.1',
+  upload: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  copy: 'M9 9h12v12H9zM15 6V3H3v12h3',
+  file: 'M5 3h9l5 5v13H5z M14 3v6h5M9 13h6m-6 4h4',
+  spark: 'M10 4q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9z M19 2v6m-3-3h6',
+  settings: 'M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
+  check: 'M4 12l5 5L20 6', plus: 'M12 4v16M4 12h16',
+  info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.1',
+  code: 'M7 6l-6 6 6 6m10-12 6 6-6 6M14 4l-4 16', x: 'M6 6l12 12m0-12L6 18'
+};
+function icon(name, size = 17) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  for (const [key, value] of Object.entries({
+    width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor',
+    'stroke-width': 1.9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': true
+  })) svg.setAttribute(key, value);
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', paths[name]);
+  svg.append(path);
+  return svg;
+}
+document.querySelectorAll('[data-icon]').forEach(el => el.append(icon(el.dataset.icon)));
+
+const raw = $('raw');
+const clean = $('clean');
+const skip = new Set();
+const limit = 1024 * 1024;
+let result = '';
+let timer;
+function notify(message) {
+  clearTimeout(timer);
+  $('notice').textContent = message;
+  $('notice').hidden = false;
+  timer = setTimeout(() => $('notice').hidden = true, 3600);
+}
+const buttons = {};
+for (const [type, label] of Object.entries(Logrinse.labels)) {
+  const btn = buttons[type] = document.createElement('button');
+  btn.id = type.toLowerCase();
+  btn.setAttribute('aria-label', label);
+  btn.onclick = () => {
+    if (type === 'CUSTOM') {
+      $('customBox').hidden = !$('customBox').hidden;
+      if (!$('customBox').hidden) $('terms').focus();
+    } else if (skip.has(type)) skip.delete(type);
+    else skip.add(type);
+    render();
+  };
+  $('rules').append(btn);
+}
+function sync() {
+  $('overlay').scrollTop = $('inlines').scrollTop = raw.scrollTop;
+  $('overlay').scrollLeft = raw.scrollLeft;
+  $('outlines').scrollTop = clean.scrollTop;
+}
+function populateLines(id, text) {
+  const count = (text.match(/\n/g) || []).length + 1;
+  $(id).textContent = Array.from({ length: Math.min(count, 9999) }, (_, i) => i + 1).join('\n');
+}
+function highlight(node, text) {
+  const mark = document.createElement('mark');
+  mark.textContent = text;
+  node.append(mark);
+}
+function render() {
+  let input = raw.value;
+  let counts = {}, spans = [];
+  let error;
+  result = '';
+  $('demo').hidden = input !== sample;
+  $('clear').textContent = input ? 'Clear' : 'Load sample';
+  try {
+    if (new Blob([input]).size > limit) throw Error('Over 1 MiB. Paste a smaller section.');
+    const terms = $('terms').value.split('\n').filter(Boolean);
+    if (terms.length > 100) throw Error('Use up to 100 custom terms.');
+    ({ text: result, counts, spans } = Logrinse.redact(input, { skip: [...skip], terms }));
+  } catch (err) {
+    error = err.message;
+  }
+  const before = document.createDocumentFragment();
+  const after = document.createDocumentFragment();
+  let cursor = 0;
+  for (const hit of spans) {
+    const gap = input.slice(cursor, hit.start);
+    before.append(gap);
+    after.append(gap);
+    highlight(before, input.slice(hit.start, hit.end));
+    highlight(after, hit.alias);
+    cursor = hit.end;
+  }
+  before.append(input.slice(cursor) + '\n');
+  if (!error) after.append(input.slice(cursor));
+  $('overlay').replaceChildren(before);
+  clean.replaceChildren(after);
+  populateLines('inlines', input);
+  populateLines('outlines', result);
+  $('total').textContent = error || spans.length + ' redacted';
+  $('total').style.background = error ? '#ffe5d6' : '';
+  for (const id of ['copy', 'save', 'markdown']) $(id).disabled = !result;
+  for (const [type, btn] of Object.entries(buttons)) {
+    const custom = type === 'CUSTOM';
+    if (custom) btn.setAttribute('aria-expanded', !$('customBox').hidden);
+    else btn.setAttribute('aria-pressed', !skip.has(type));
+    const count = document.createElement('span');
+    count.textContent = counts[type] || 0;
+    btn.replaceChildren(icon(custom || skip.has(type) ? 'plus' : 'check', 15), Logrinse.labels[type]);
+    if (!custom || counts[type]) btn.append(count);
+  }
+  sync();
+}
+raw.onscroll = clean.onscroll = sync;
+raw.oninput = $('terms').oninput = render;
+$('reset').onclick = () => {
+  skip.clear();
+  $('terms').value = '';
+  $('customBox').hidden = true;
+  render();
+};
+$('clear').onclick = () => {
+  raw.value = raw.value ? '' : sample;
+  clean.scrollTop = clean.scrollLeft = 0;
+  render();
+  raw.focus();
+};
+raw.onfocus = () => { if (raw.value === sample) raw.select(); };
+$('upload').onclick = () => $('file').click();
+async function load(file) {
+  if (!file) return;
+  if (file.size > limit) return notify('Choose a file up to 1 MiB.');
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer());
+    if (text.includes('\0')) throw Error();
+    raw.value = text;
+    clean.scrollTop = clean.scrollLeft = 0;
+    render();
+  } catch { notify('Choose a readable UTF-8 text file.'); }
+}
+$('file').onchange = e => { load(e.target.files[0]); e.target.value = ''; };
+document.ondragover = e => e.preventDefault();
+document.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
+$('help').onclick = () => $('guide').showModal();
+$('close').onclick = () => $('guide').close();
+async function copy(markdown) {
+  if (!result) return;
+  let text = result;
+  if (markdown) {
+    let width = 3;
+    for (const match of result.matchAll(/`+/g)) width = Math.max(width, match[0].length + 1);
+    const fence = '`'.repeat(width);
+    text = fence + 'text\n' + result + '\n' + fence;
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    notify(markdown ? 'Markdown copied' : 'Clean log copied');
+  } catch { notify('Clipboard unavailable. Select the clean text and copy it manually.'); }
+}
+$('copy').onclick = () => copy(false);
+$('markdown').onclick = () => copy(true);
+$('save').onclick = () => {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([result], { type: 'text/plain' }));
+  link.download = 'clean.log';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+raw.value = sample;
+render();
+</script>
+</body>
+</html>
