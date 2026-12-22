@@ -9,6 +9,7 @@ const scripts = [
 ].join('\n');
 const page = read('web/index.html')
   .replace('/*STYLE*/', () => read('web/style.css'))
+  .replace('<!--CHAI-->', () => read('web/chai.svg').trim())
   .replace('/*SCRIPT*/', () => scripts.replace(/<\/script/gi, '<\\/script'));
 fs.writeFileSync(path.join(__dirname, 'logrinse.html'), page);
 // Serve the same self-contained file on GitHub Pages.

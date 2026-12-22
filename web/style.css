@@ -56,9 +56,15 @@ mark{background:#ffead6;color:#a1410c;border-radius:4px}
 #rules #custom{border-style:dashed}
 #customBox{margin-top:17px;color:var(--muted);font-size:14px}
 #terms{display:block;resize:vertical;margin-top:8px;width:100%;border:1px solid var(--line);padding:9px;border-radius:6px;font:var(--mono)}
-.foot{margin:13px 0 30px;gap:6px}
-.foot p{gap:7px;font-size:13px}
+.foot{margin:13px 0 30px;gap:6px 24px}
+.foot p{gap:7px;font-size:13px;margin-right:auto}
 #markdown{color:var(--accent)}
+#support svg{width:40px;height:20px}
+#support-dialog{text-align:center;width:min(92%,415px)}
+#support-dialog>svg{display:block;margin:0 auto 16px}
+#support-close{position:absolute;top:12px;right:12px;width:32px}
+#support-dialog a{display:inline-flex;align-items:center;gap:8px;margin-top:20px;border-radius:9px;padding:12px 16px;text-decoration:none;font-size:14px;font-weight:600}
+#support-dialog a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);color:white;background:#21243a;padding:12px 20px;border-radius:10px;box-shadow:0 4px 25px #27235b20}
 dialog{border:none;border-radius:18px;width:min(92%,480px);padding:29px;color:inherit}
 dialog::backdrop{background:#17103366}

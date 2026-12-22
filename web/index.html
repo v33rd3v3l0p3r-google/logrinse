@@ -56,10 +56,11 @@
       </div>
     </div>
   </section>
-  <div class="foot">
+  <footer class="foot">
     <p><i data-icon="info"></i>Review the clean log before sharing. Some details may go undetected.</p>
+    <button class="plain" id="support" aria-haspopup="dialog" aria-controls="support-dialog">Buy me a chai and Maggi</button>
     <button class="plain" id="markdown"><i data-icon="code"></i>Copy as Markdown</button>
-  </div>
+  </footer>
   <div role="status" id="notice" hidden></div>
 </main>
 <dialog id="guide">
@@ -70,6 +71,15 @@
   <p>Switch off a rule to keep those values visible. Use Custom text for names, hostnames or project IDs. Copy as Markdown wraps the clean text in a code block for GitHub.</p>
   <p><strong>Check the result.</strong> Patterns can miss sensitive data, including IPv6, unusual credentials and personal information. If a credential was already exposed, revoke or rotate it.</p>
   <p class="small">Logrinse 0.1.0 · MIT license</p>
+</dialog>
+<dialog id="support-dialog" aria-labelledby="support-title" aria-describedby="support-intro">
+  <button class="plain" id="support-close" aria-label="Close support" autofocus><i data-icon="x"></i></button>
+  <!--CHAI-->
+  <h2 id="support-title">Buy me a chai and Maggi</h2>
+  <p id="support-intro">Thanks for thinking of me! Payments aren’t open yet.</p>
+  <p>You can help by telling me what Logrinse missed or hid by mistake.</p>
+  <a class="primary" href="https://github.com/v33rd3v3l0p3r-google/logrinse/issues" target="_blank" rel="noopener noreferrer" aria-describedby="support-privacy">Share feedback on GitHub<i data-icon="external"></i></a>
+  <p class="small" id="support-privacy">GitHub issues are public. Use made-up examples and never post private logs. The link opens a new tab without sending your log.</p>
 </dialog>
 <script>/*SCRIPT*/</script>
 </body>

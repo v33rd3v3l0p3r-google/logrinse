@@ -11,6 +11,7 @@ const paths = {
   settings: 'M3 7h5m4 0h9M3 17h10m4 0h4M8 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0',
   check: 'M4 12l5 5L20 6', plus: 'M12 4v16M4 12h16',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 11v5m0-9v.1',
+  external: 'M14 3h7v7m0-7L10 14M10 5H4v15h15v-6',
   code: 'M7 6l-6 6 6 6m10-12 6 6-6 6M14 4l-4 16', x: 'M6 6l12 12m0-12L6 18'
 };
 function icon(name, size = 17) {
@@ -146,6 +147,15 @@ document.ondragover = e => e.preventDefault();
 document.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
 $('help').onclick = () => $('guide').showModal();
 $('close').onclick = () => $('guide').close();
+const support = $('support-dialog');
+$('support').prepend(support.querySelector(':scope > svg').cloneNode(true));
+$('support').onclick = () => support.showModal();
+$('support-close').onclick = () => support.close();
+function followSupportLink() {
+  if (location.hash === '#support' && !support.open) support.showModal();
+}
+window.addEventListener('hashchange', followSupportLink);
+followSupportLink();
 async function copy(markdown) {
   if (!result) return;
   let text = result;

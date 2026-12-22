@@ -71,4 +71,8 @@ Usage and file errors return 2. The CLI reads the entire input into memory. Spli
 
 In a [source checkout](https://github.com/v33rd3v3l0p3r-google/logrinse), run `node --test` for the engine and CLI. Rebuild the standalone page with `node build.js`. See the [contribution guide](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/CONTRIBUTING.md) for a walkthrough of a rule change and [security guidance](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/SECURITY.md) for reporting issues.
 
+## Support
+
+[Buy me a chai and Maggi](https://v33rd3v3l0p3r-google.github.io/logrinse/#support) opens the support dialog. Payments aren’t open yet. If Logrinse missed a detail or hid too much, [share feedback on GitHub](https://github.com/v33rd3v3l0p3r-google/logrinse/issues). Issues are public. Please use made-up examples and never post private logs.
+
 [MIT license](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/LICENSE)
