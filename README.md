@@ -2,7 +2,7 @@
 
 Clean a stack trace before you paste it into a public issue. Logrinse replaces common sensitive values with numbered labels so a maintainer can still follow a request across retries.
 
-[Open Logrinse in your browser](https://v33rd3v3l0p3r-google.github.io/logrinse/) or [download the offline app](https://github.com/v33rd3v3l0p3r-google/logrinse/releases/latest/download/logrinse.html). The sample uses fictional data. No server, account or package installation is needed to use the downloaded file.
+[Open Logrinse in your browser](https://v33rd3v3l0p3r-google.github.io/logrinse/) or [download the offline app](https://github.com/v33rd3v3l0p3r-google/logrinse/raw/refs/heads/main/logrinse.html). The sample uses fictional data. No server, account or package installation is needed to use the downloaded file.
 
 ![A sample checkout error with seven highlighted details and their replacements](https://raw.githubusercontent.com/v33rd3v3l0p3r-google/logrinse/main/docs/preview.png)
 
@@ -73,6 +73,6 @@ In a [source checkout](https://github.com/v33rd3v3l0p3r-google/logrinse), run `n
 
 ## Support
 
-[Buy me a chai and Maggi](https://v33rd3v3l0p3r-google.github.io/logrinse/#support) opens the support dialog. Payments aren’t open yet. If Logrinse missed a detail or hid too much, [share feedback on GitHub](https://github.com/v33rd3v3l0p3r-google/logrinse/issues). Issues are public. Please use made-up examples and never post private logs.
+[Buy me a chai and Maggi](https://v33rd3v3l0p3r-google.github.io/logrinse/#support) opens the current support options. If Logrinse missed a detail or hid too much, [share feedback on GitHub](https://github.com/v33rd3v3l0p3r-google/logrinse/issues). Issues are public. Please use made-up examples and never post private logs.
 
 [MIT license](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/LICENSE)
