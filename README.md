@@ -73,6 +73,6 @@ In a [source checkout](https://github.com/v33rd3v3l0p3r-google/logrinse), run `n
 
 ## Support
 
-[Buy me a chai and Maggi](https://v33rd3v3l0p3r-google.github.io/logrinse/#support) opens the current support options. If Logrinse missed a detail or hid too much, [share feedback on GitHub](https://github.com/v33rd3v3l0p3r-google/logrinse/issues). Issues are public. Please use made-up examples and never post private logs.
+[Buy me a chai and Maggi](https://v33rd3v3l0p3r-google.github.io/sparemap/support.html#logrinse) opens the shared support page for Logrinse and Sparemap. If Logrinse missed a detail or hid too much, [share feedback on GitHub](https://github.com/v33rd3v3l0p3r-google/logrinse/issues). Issues are public. Please use made-up examples and never post private logs.
 
 [MIT license](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/LICENSE)

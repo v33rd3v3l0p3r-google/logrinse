@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="x-dns-prefetch-control" content="off">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Logrinse · Local log redactor</title>
 <style>*{box-sizing:border-box}
@@ -66,12 +67,14 @@ mark{background:#ffead6;color:#a1410c;border-radius:4px}
 .foot{margin:13px 0 30px;gap:6px 24px}
 .foot p{gap:7px;font-size:13px;margin-right:auto}
 #markdown{color:var(--accent)}
-#support svg{width:40px;height:20px}
+a#support{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-decoration:none}
+#support>svg{width:40px;height:20px}
 #support-dialog{text-align:center;width:min(92%,415px)}
 #support-dialog>svg{display:block;margin:0 auto 16px}
 #support-close{position:absolute;top:12px;right:12px;width:32px}
 #support-dialog a{display:inline-flex;align-items:center;gap:8px;margin-top:20px;border-radius:9px;padding:12px 16px;text-decoration:none;font-size:14px;font-weight:600}
-#support-dialog a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#support-dialog a:not(.primary){color:var(--accent);margin-top:4px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #notice{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);color:white;background:#21243a;padding:12px 20px;border-radius:10px;box-shadow:0 4px 25px #27235b20}
 dialog{border:none;border-radius:18px;width:min(92%,480px);padding:29px;color:inherit}
 dialog::backdrop{background:#17103366}
@@ -152,7 +155,7 @@ dialog p{margin-top:15px}
   </section>
   <footer class="foot">
     <p><i data-icon="info"></i>Review the clean log before sharing. Some details may go undetected.</p>
-    <button class="plain" id="support" aria-haspopup="dialog" aria-controls="support-dialog">Buy me a chai and Maggi</button>
+    <a class="plain" id="support" href="https://v33rd3v3l0p3r-google.github.io/sparemap/support.html#logrinse" target="_blank" rel="noopener noreferrer">Buy me a chai and Maggi<i data-icon="external"></i></a>
     <button class="plain" id="markdown"><i data-icon="code"></i>Copy as Markdown</button>
   </footer>
   <div role="status" id="notice" hidden></div>
@@ -211,9 +214,10 @@ dialog p{margin-top:15px}
 </svg>
   <h2 id="support-title">Buy me a chai and Maggi</h2>
   <p id="support-intro">Thanks for thinking of me! Payments aren’t open yet.</p>
+  <a class="primary" href="https://v33rd3v3l0p3r-google.github.io/sparemap/support.html#logrinse" target="_blank" rel="noopener noreferrer" aria-describedby="support-privacy">Visit the support page<i data-icon="external"></i></a>
   <p>You can help by telling me what Logrinse missed or hid by mistake.</p>
-  <a class="primary" href="https://github.com/v33rd3v3l0p3r-google/logrinse/issues" target="_blank" rel="noopener noreferrer" aria-describedby="support-privacy">Share feedback on GitHub<i data-icon="external"></i></a>
-  <p class="small" id="support-privacy">GitHub issues are public. Use made-up examples and never post private logs. The link opens a new tab without sending your log.</p>
+  <a href="https://github.com/v33rd3v3l0p3r-google/logrinse/issues" target="_blank" rel="noopener noreferrer" aria-describedby="support-privacy">Share feedback on GitHub<i data-icon="external"></i></a>
+  <p class="small" id="support-privacy">GitHub issues are public. Use made-up examples and never post private logs. Both links open in a new tab without sending your log.</p>
 </dialog>
 <script>'use strict';
 
@@ -446,8 +450,17 @@ document.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
 $('help').onclick = () => $('guide').showModal();
 $('close').onclick = () => $('guide').close();
 const support = $('support-dialog');
+if (location.protocol === 'file:') {
+  const button = document.createElement('button');
+  button.id = 'support';
+  button.className = 'plain';
+  button.textContent = $('support').textContent;
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-controls', support.id);
+  button.onclick = () => support.showModal();
+  $('support').replaceWith(button);
+}
 $('support').prepend(support.querySelector(':scope > svg').cloneNode(true));
-$('support').onclick = () => support.showModal();
 $('support-close').onclick = () => support.close();
 function followSupportLink() {
   if (location.hash === '#support' && !support.open) support.showModal();

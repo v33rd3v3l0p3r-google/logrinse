@@ -148,8 +148,17 @@ document.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
 $('help').onclick = () => $('guide').showModal();
 $('close').onclick = () => $('guide').close();
 const support = $('support-dialog');
+if (location.protocol === 'file:') {
+  const button = document.createElement('button');
+  button.id = 'support';
+  button.className = 'plain';
+  button.textContent = $('support').textContent;
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-controls', support.id);
+  button.onclick = () => support.showModal();
+  $('support').replaceWith(button);
+}
 $('support').prepend(support.querySelector(':scope > svg').cloneNode(true));
-$('support').onclick = () => support.showModal();
 $('support-close').onclick = () => support.close();
 function followSupportLink() {
   if (location.hash === '#support' && !support.open) support.showModal();
