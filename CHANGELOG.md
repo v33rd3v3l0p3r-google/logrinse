@@ -1,0 +1,17 @@
+# Changes
+
+## 0.2.0
+
+- Select a phrase in the original log to mask every exact occurrence. Manage those phrases under Custom text. Clear now removes custom phrases along with the original log.
+- The IP rule covers IPv6, including scoped and IPv4-mapped addresses. The same rule controls both IP families.
+- Mask passphrase assignments and string values in quoted Cookie and Set-Cookie fields. Older versions can leave these visible in logs. Check existing exports before sharing them.
+- Run `logrinse --markdown` to produce a fenced block for a GitHub issue. The browser and CLI use the same formatter.
+- Open Help improve Logrinse to report a missed match or find a first issue. Log text stays on the device.
+
+## 0.1.1
+
+- Linked the project support page from the npm package and browser app.
+
+## 0.1.0
+
+- First release of the offline browser app, Node.js CLI and shared redaction engine.

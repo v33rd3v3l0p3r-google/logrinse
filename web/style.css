@@ -58,7 +58,16 @@ mark{background:#ffead6;color:#a1410c;border-radius:4px}
 #terms{display:block;resize:vertical;margin-top:8px;width:100%;border:1px solid var(--line);padding:9px;border-radius:6px;font:var(--mono)}
 .foot{margin:13px 0 30px;gap:6px 24px}
 .foot p{gap:7px;font-size:13px;margin-right:auto}
-#markdown{color:var(--accent)}
+#markdown,#mask:not(:disabled){color:var(--accent)}
+#mask{padding-right:12px;border-radius:0;border-right:1px solid var(--line);height:22px}
+#mask-tip{margin-top:12px;font-size:13px}
+#mask-tip strong{color:#5033c1;font-weight:600}
+#contribute .example{font:var(--mono);color:#383e55;margin-top:14px;border-radius:7px;padding:10px 12px;background:#f6f7fb}
+#contribute .example code:last-child{color:#07634f}
+#contribute a{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;margin-top:18px}
+#contribute .primary{padding:11px 14px;border-radius:8px;text-decoration:none;margin-right:16px}
+#contribute a:not(.primary){color:var(--accent)}
+#dismiss{float:right;width:32px}
 a#support{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-decoration:none}
 #support>svg{width:40px;height:20px}
 #support-dialog{text-align:center;width:min(92%,415px)}
@@ -93,4 +102,14 @@ dialog p{margin-top:15px}
 .editor pre,.editor textarea{left:32px;width:calc(100% - 32px);font-size:12px}
 .editor .numbers{width:32px}
 }
+@media(max-width:450px){
+.bar{gap:6px}
+#mask{padding-right:7px}
+#mask,#clear,#demo{font-size:12px}
+#demo{padding:3px 5px}
+.foot{gap:4px 16px}
+.foot p{width:100%;align-items:flex-start}
+.foot p i{margin-top:3px}
+}
+@media(max-width:365px){.pane:first-child .bar i{display:none}#demo{font-size:11px}}
 @media(forced-colors:active){#overlay{visibility:hidden}#raw{color:CanvasText}}

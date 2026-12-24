@@ -28,6 +28,21 @@ test('returns JSON without the original email', () => {
   const r = run(['--json'], 'demo@example.net');
   assert.deepEqual(JSON.parse(r.stdout), { text: '[EMAIL_1]', counts: { EMAIL: 1 } });
 });
+test('Markdown fences only the cleaned text and respects --keep', () => {
+  const r = run(['--markdown', '--keep', 'ip', '-'], '192.0.2.1 token=demo\n```\ndemo@example.net\n');
+  assert.equal(r.status, 0);
+  assert.equal(r.stderr, '');
+  assert.equal(r.stdout, '````text\n192.0.2.1 token=[SECRET_1]\n```\n[EMAIL_1]\n````\n');
+});
+test('Markdown cannot be combined with another output mode', () => {
+  for (const args of [['--markdown', '--check'], ['--json', '--markdown']]) {
+    const r = run(args, 'untrusted');
+    assert.equal(r.status, 2);
+    assert.equal(r.stdout, '');
+    assert.match(r.stderr, /Choose one output mode/);
+    assert.doesNotMatch(r.stderr, /untrusted/);
+  }
+});
 test('errors do not echo the input', () => {
   for (const args of [['--unknown'], ['--json', '--check'], ['--terms'], ['absent.log']]) {
     const r = run(args, 'untrusted');

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Mask tokens, emails, home directories and IP addresses before sharing a log. Review every change locally and copy a Markdown code block for GitHub.">
 <meta http-equiv="x-dns-prefetch-control" content="off">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Logrinse · Local log redactor</title>
@@ -66,7 +68,16 @@ mark{background:#ffead6;color:#a1410c;border-radius:4px}
 #terms{display:block;resize:vertical;margin-top:8px;width:100%;border:1px solid var(--line);padding:9px;border-radius:6px;font:var(--mono)}
 .foot{margin:13px 0 30px;gap:6px 24px}
 .foot p{gap:7px;font-size:13px;margin-right:auto}
-#markdown{color:var(--accent)}
+#markdown,#mask:not(:disabled){color:var(--accent)}
+#mask{padding-right:12px;border-radius:0;border-right:1px solid var(--line);height:22px}
+#mask-tip{margin-top:12px;font-size:13px}
+#mask-tip strong{color:#5033c1;font-weight:600}
+#contribute .example{font:var(--mono);color:#383e55;margin-top:14px;border-radius:7px;padding:10px 12px;background:#f6f7fb}
+#contribute .example code:last-child{color:#07634f}
+#contribute a{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;margin-top:18px}
+#contribute .primary{padding:11px 14px;border-radius:8px;text-decoration:none;margin-right:16px}
+#contribute a:not(.primary){color:var(--accent)}
+#dismiss{float:right;width:32px}
 a#support{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;text-decoration:none}
 #support>svg{width:40px;height:20px}
 #support-dialog{text-align:center;width:min(92%,415px)}
@@ -101,6 +112,16 @@ dialog p{margin-top:15px}
 .editor pre,.editor textarea{left:32px;width:calc(100% - 32px);font-size:12px}
 .editor .numbers{width:32px}
 }
+@media(max-width:450px){
+.bar{gap:6px}
+#mask{padding-right:7px}
+#mask,#clear,#demo{font-size:12px}
+#demo{padding:3px 5px}
+.foot{gap:4px 16px}
+.foot p{width:100%;align-items:flex-start}
+.foot p i{margin-top:3px}
+}
+@media(max-width:365px){.pane:first-child .bar i{display:none}#demo{font-size:11px}}
 @media(forced-colors:active){#overlay{visibility:hidden}#raw{color:CanvasText}}
 </style>
 </head>
@@ -117,7 +138,7 @@ dialog p{margin-top:15px}
     <div><h1>Redact your logs</h1>
     <p>Hide sensitive details before sharing an error report or stack trace.</p></div>
     <div class="controls">
-      <input type="file" hidden id="file" accept=".txt,.log,.json,.csv,.md,.yaml,.yml,text/*">
+      <input type="file" hidden id="file" accept=".txt,.log,.json,.jsonl,.ndjson,.csv,.md,.yaml,.yml,text/*">
       <button id="upload"><i data-icon="upload"></i>Open file</button>
       <button id="copy" class="primary"><i data-icon="copy"></i><span>Copy clean log</span></button>
       <button id="save" aria-label="Download clean log" title="Download clean log"><i data-icon="download"></i></button>
@@ -126,7 +147,8 @@ dialog p{margin-top:15px}
   <section class="workspace" aria-label="Log comparison">
     <div class="pane">
       <div class="bar"><i data-icon="file"></i><h2 id="inputlabel">Original</h2><span id="demo">Sample</span>
-        <button class="plain right" id="clear">Clear</button>
+        <button class="plain right" id="mask" aria-describedby="mask-tip" disabled>Mask selection</button>
+        <button class="plain" id="clear">Clear</button>
       </div>
       <div class="editor">
         <pre class="numbers" id="inlines" aria-hidden="true"></pre>
@@ -147,27 +169,39 @@ dialog p{margin-top:15px}
       <div class="bar"><i data-icon="settings"></i><h2>Redaction rules</h2>
       <button id="reset" class="plain right">Reset rules</button></div>
       <div id="rules"></div>
+      <p id="mask-tip">Missed a name or ID? Select it in Original, then choose <strong>Mask selection</strong> to hide every exact match.</p>
       <div id="customBox" hidden>
         <label for="terms">Also hide these exact words or phrases, one per line. Matching is case-sensitive.</label>
-        <textarea id="terms" rows="3" spellcheck="false" placeholder="internal.example.org"></textarea>
+        <textarea id="terms" rows="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="internal.example.org"></textarea>
       </div>
     </div>
   </section>
   <footer class="foot">
     <p><i data-icon="info"></i>Review the clean log before sharing. Some details may go undetected.</p>
+    <button class="plain" id="feedback" aria-haspopup="dialog"><i data-icon="feedback"></i>Help improve Logrinse</button>
     <a class="plain" id="support" href="https://v33rd3v3l0p3r-google.github.io/sparemap/support.html#logrinse" target="_blank" rel="noopener noreferrer">Buy me a chai and Maggi<i data-icon="external"></i></a>
     <button class="plain" id="markdown"><i data-icon="code"></i>Copy as Markdown</button>
   </footer>
   <div role="status" id="notice" hidden></div>
 </main>
+<dialog id="contribute" aria-labelledby="contribute-title">
+  <button class="plain" id="dismiss" aria-label="Close contribution guide" autofocus><i data-icon="x"></i></button>
+  <h2 id="contribute-title">Help improve Logrinse</h2>
+  <p>What did Logrinse miss or hide by mistake? Try to reproduce it with one invented line and show what the clean line should look like.</p>
+  <div class="example"><code>order=demo-42</code><span aria-hidden="true"> → </span><code>order=[CUSTOM_1]</code></div>
+  <p><strong>GitHub issues are public.</strong> Never post real logs, credentials or screenshots of private data. These links open a new tab without attaching any of your text.</p>
+  <a class="primary" href="https://github.com/v33rd3v3l0p3r-google/logrinse/issues/new?template=detection.md" target="_blank" rel="noopener noreferrer">Report a detection issue<i data-icon="external"></i></a>
+  <a href="https://github.com/v33rd3v3l0p3r-google/logrinse/contribute" target="_blank" rel="noopener noreferrer">Find a first issue<i data-icon="external"></i></a>
+</dialog>
 <dialog id="guide">
   <button class="plain" id="close" aria-label="Close help"><i data-icon="x"></i></button>
   <h2>How Logrinse works</h2>
   <p>Paste text into Original or open a UTF-8 file up to 1 MiB. Editing the sample replaces it when you select all first. The app runs in this tab, with no uploads or saved history.</p>
   <p>Orange marks show matches. Green labels replace them. The same value gets the same label within one scan so you can follow a request across lines.</p>
   <p>Switch off a rule to keep those values visible. Use Custom text for names, hostnames or project IDs. Copy as Markdown wraps the clean text in a code block for GitHub.</p>
-  <p><strong>Check the result.</strong> Patterns can miss sensitive data, including IPv6, unusual credentials and personal information. If a credential was already exposed, revoke or rotate it.</p>
-  <p class="small">Logrinse 0.1.1 · MIT license</p>
+  <p>Select a phrase on a single line of Original and choose Mask selection. Remove it under Custom text to undo. Clear removes the current log and custom terms.</p>
+  <p><strong>Check the result.</strong> Patterns can miss sensitive data, including encoded values, unusual credentials and personal information. If a credential was already exposed, revoke or rotate it.</p>
+  <p class="small">Logrinse 0.2.0 · MIT license</p>
 </dialog>
 <dialog id="support-dialog" aria-labelledby="support-title" aria-describedby="support-intro">
   <button class="plain" id="support-close" aria-label="Close support" autofocus><i data-icon="x"></i></button>
@@ -234,14 +268,35 @@ const Logrinse = (() => {
     ['SECRET', /\b(?:authorization|proxy-authorization)["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic|token)[ \t]+([^\s"',;]+)/gi],
     ['SECRET', /\bBearer[ \t]+([^\s"',;]+)/gi],
     ['SECRET', /\b(?:set-cookie|cookie)[ \t]*:[ \t]*([^\r\n]+)/gi],
+    // Quoted cookie fields in structured logs can contain commas, semicolons and escaped quotes.
+    ['SECRET', /["'](?:set-cookie|cookie)["'][ \t]*:[ \t]*(?:"((?:\\.|[^"\\\r\n])*)"|'((?:\\.|[^'\\\r\n])*)')/gi],
     ['SECRET', /\b[a-z][\w+.-]{0,24}:\/\/([^/\s?#@]+)@/gi],
-    ['SECRET', /(?<![\w-])(?:--)?(?:[\w-]+[_-])?(?:api[_-]?(?:key|token|secret)|(?:access|refresh|id)[_-]?token|access[_-]?key(?:[_-]?id)?|password|passwd|pwd|secret|token|auth|signature|session[_-]?id|(?:client|private|secret)[_-]?(?:key|secret)|authorization(?!["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic|token)[ \t]))["']?[ \t]*[:=][ \t]*(?:"((?:\\.|[^"\\\r\n])*)"|'((?:\\.|[^'\\\r\n])*)'|([^\s,;"'}\]]+))/gi],
-    ['SECRET', /--(?:password|api-key|token|client-secret)[ \t]+(?:"([^"\r\n]+)"|'([^'\r\n]+)'|(\S+))/gi],
+    ['SECRET', /(?<![\w-])(?:--)?(?:[\w-]+[_-])?(?:api[_-]?(?:key|token|secret)|(?:access|refresh|id)[_-]?token|access[_-]?key(?:[_-]?id)?|password|passwd|pwd|passphrase|secret|token|auth|signature|session[_-]?id|(?:client|private|secret)[_-]?(?:key|secret)|authorization(?!["']?[ \t]*[:=][ \t]*["']?(?:bearer|basic|token)[ \t]))["']?[ \t]*[:=][ \t]*(?:"((?:\\.|[^"\\\r\n])*)"|'((?:\\.|[^'\\\r\n])*)'|([^\s,;"'}\]]+))/gi],
+    ['SECRET', /--(?:password|passphrase|api-key|token|client-secret)[ \t]+(?:"([^"\r\n]+)"|'([^'\r\n]+)'|(\S+))/gi],
     ['SECRET', /\b(?:(?:gh[pousr]_|github_pat_|sk-(?:proj-|svcacct-)?|(?:sk|rk)_(?:live|test)_|xox[baprs]-)[\w-]{12,}|(?:AKIA|ASIA)[A-Z0-9]{16}|eyJ[\w-]{5,}\.[\w-]+\.[\w-]+)/g],
     ['EMAIL', /(?<![\w.!#$%*+^_{}|~-])[\w.!#$%*+^_{}|~-]+@(?:[\w-]{1,63}\.)+[a-zA-Z]{2,63}\b/g],
     ['USER', /(?:[a-z]:[\\/]+(?:Users|Documents and Settings)[\\/]+|\/(?:home|Users)\/)([^\\/\r\n"':<>|]+)/gi],
-    ['IP', /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?!\w|\.\d)/g]
+    ['IP', /(?<![\w.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?!\w|\.\d)/g],
+    // Allow a label like "src:" but never start partway through a hex sequence.
+    ['IP', /(?<![\w.]|[:.]:|\b[\da-f]+:)(?:[\da-f]{0,4}:){2,8}[\da-f]{0,4}(?:\.\d{1,3}){0,3}(?![\w:]|\.\d)(?:%[\w~-]+(?:\.[\w~-]+)*)?/gi, isIPv6]
   ];
+
+  function isIPv6(value) {
+    let address = value.split('%', 1)[0];
+    if (address.includes('.')) {
+      // A dotted IPv4 tail takes the place of two 16-bit groups.
+      const start = address.lastIndexOf(':') + 1;
+      const bytes = address.slice(start).split('.');
+      if (bytes.length !== 4 || bytes.some(b => !/^(?:0|[1-9]\d{0,2})$/.test(b) || +b > 255)) return false;
+      address = address.slice(0, start) + '0:0';
+    }
+    const halves = address.split('::');
+    if (halves.length > 2) return false;
+    const groups = halves.flatMap(half => half ? half.split(':') : []);
+    if (groups.includes('')) return false;
+    // A single :: must stand for at least one omitted group.
+    return halves.length === 2 ? groups.length < 8 : groups.length === 8;
+  }
 
   function redact(input, { skip = [], terms = [] } = {}) {
     if (typeof input !== 'string') throw new TypeError('Expected text input');
@@ -251,10 +306,11 @@ const Logrinse = (() => {
       if (matches.length >= 50000) throw new RangeError('Too many matches. Split this log into smaller parts.');
       matches.push({ type, start, end: start + length });
     }
-    for (const [type, pattern] of rules) {
+    for (const [type, pattern, validate] of rules) {
       if (skip.includes(type)) continue;
       for (const match of input.matchAll(pattern)) {
         const value = match.slice(1).find(v => v !== undefined) ?? match[0];
+        if (validate && !validate(value)) continue;
         add(type, match.index + match[0].lastIndexOf(value), value.length);
       }
     }
@@ -299,10 +355,24 @@ const Logrinse = (() => {
 
 if (typeof module !== 'undefined') module.exports = Logrinse;
 
+'use strict';
+
+// Keep embedded backticks inside the code block, even on a line of their own.
+function LogrinseMarkdown(text) {
+  let width = 3;
+  for (const match of text.matchAll(/`+/g)) width = Math.max(width, match[0].length + 1);
+  const fence = '`'.repeat(width);
+  const newline = !text || /[\r\n]$/.test(text) ? '' : '\n';
+  return fence + 'text\n' + text + newline + fence + '\n';
+}
+
+if (typeof module !== 'undefined') module.exports = LogrinseMarkdown;
+
 const sample = "10:42:08  INFO   Starting checkout service\n10:42:08  INFO   Listening on 192.0.2.42:8080\n10:42:09  DEBUG  POST /api/checkout\n                 user: mira@example.com\n                 Authorization: Bearer demo_token_123456\n\n10:42:10  ERROR  Payment request timed out\n  at charge (C:\\Users\\Mira\\shop\\pay.js:42:8)\n  at submit (C:\\Users\\Mira\\shop\\cart.js:91:3)\n\n10:42:11  WARN   Retrying for mira@example.com\n10:42:12  ERROR  Connection refused by 192.0.2.42";
 'use strict';
 const $ = id => document.getElementById(id);
 const paths = {
+  feedback: 'M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM8 9h8M8 13h5',
   shield: 'M12 3 4 6v6q0 6 8 10 8-4 8-10V6z M8.5 12l2.5 2.5 5-5',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.1',
   upload: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
@@ -371,6 +441,26 @@ function highlight(node, text) {
   mark.textContent = text;
   node.append(mark);
 }
+function selection() {
+  return raw.value.slice(raw.selectionStart, raw.selectionEnd);
+}
+function updateMask() {
+  const word = selection();
+  $('mask').disabled = !result || !word.trim() || /[\r\n]/.test(word);
+}
+raw.addEventListener('select', updateMask);
+document.addEventListener('selectionchange', updateMask);
+$('mask').onclick = () => {
+  const word = selection();
+  if (!word.trim() || /[\r\n]/.test(word) || !result) return;
+  const terms = $('terms').value.split('\n').filter(Boolean);
+  if (terms.includes(word)) return notify('Already in Custom text.');
+  if (terms.length >= 100) return notify('Use up to 100 custom terms.');
+  $('terms').value = [...terms, word].join('\n');
+  raw.setSelectionRange(raw.selectionEnd, raw.selectionEnd);
+  render();
+  notify(result ? 'All exact matches masked. Edit Custom text to undo.' : 'Review Custom text to fix the scan error.');
+};
 function render() {
   let input = raw.value;
   let counts = {}, spans = [];
@@ -406,6 +496,7 @@ function render() {
   $('total').textContent = error || spans.length + ' redacted';
   $('total').style.background = error ? '#ffe5d6' : '';
   for (const id of ['copy', 'save', 'markdown']) $(id).disabled = !result;
+  updateMask();
   for (const [type, btn] of Object.entries(buttons)) {
     const custom = type === 'CUSTOM';
     if (custom) btn.setAttribute('aria-expanded', !$('customBox').hidden);
@@ -426,6 +517,10 @@ $('reset').onclick = () => {
   render();
 };
 $('clear').onclick = () => {
+  if (raw.value) {
+    $('terms').value = '';
+    $('customBox').hidden = true;
+  }
   raw.value = raw.value ? '' : sample;
   clean.scrollTop = clean.scrollLeft = 0;
   render();
@@ -449,6 +544,8 @@ document.ondragover = e => e.preventDefault();
 document.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
 $('help').onclick = () => $('guide').showModal();
 $('close').onclick = () => $('guide').close();
+$('feedback').onclick = () => $('contribute').showModal();
+$('dismiss').onclick = () => $('contribute').close();
 const support = $('support-dialog');
 if (location.protocol === 'file:') {
   const button = document.createElement('button');
@@ -469,13 +566,7 @@ window.addEventListener('hashchange', followSupportLink);
 followSupportLink();
 async function copy(markdown) {
   if (!result) return;
-  let text = result;
-  if (markdown) {
-    let width = 3;
-    for (const match of result.matchAll(/`+/g)) width = Math.max(width, match[0].length + 1);
-    const fence = '`'.repeat(width);
-    text = fence + 'text\n' + result + '\n' + fence;
-  }
+  const text = markdown ? LogrinseMarkdown(result) : result;
   try {
     await navigator.clipboard.writeText(text);
     notify(markdown ? 'Markdown copied' : 'Clean log copied');

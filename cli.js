@@ -2,12 +2,14 @@
 'use strict';
 const fs = require('node:fs');
 const { redact, labels } = require('./redact.js');
+const LogrinseMarkdown = require('./markdown.js');
 
 const usage = [
-  'Usage: logrinse [--check | --json] [--terms FILE] [--keep TYPE] [FILE|-]',
+  'Usage: logrinse [--check | --json | --markdown] [--terms FILE] [--keep TYPE] [FILE|-]',
   'Reads UTF-8 text from FILE or stdin. Writes cleaned text to stdout.',
   '  --check       Only report counts on stderr. Exit 1 for findings.',
   '  --json        Emit cleaned text and counts as JSON.',
+  '  --markdown    Wrap cleaned text in a fenced Markdown code block.',
   '  --terms FILE  Also replace literal strings listed one per line.',
   '  --keep TYPE   Leave one category unchanged (EMAIL, IP, USER or SECRET).',
   '  --help        Show help. Use -- before file names starting with a dash.'
@@ -20,7 +22,7 @@ function main(args) {
   while (args.length) {
     const arg = args.shift();
     if (arg === '--help' || arg === '-h') return console.log(usage);
-    if (arg === '--check' || arg === '--json') {
+    if (arg === '--check' || arg === '--json' || arg === '--markdown') {
       if (mode) throw Error('Choose one output mode.');
       mode = arg;
     } else if (arg === '--keep') {
@@ -44,7 +46,7 @@ function main(args) {
     console.error(JSON.stringify(counts));
     process.exitCode = spans.length ? 1 : 0;
   } else if (mode === '--json') console.log(JSON.stringify({ text, counts }));
-  else process.stdout.write(text);
+  else process.stdout.write(mode === '--markdown' ? LogrinseMarkdown(text) : text);
 }
 
 try {
