@@ -68,7 +68,17 @@ Usage and file errors return 2. The CLI reads the entire input into memory. Spli
 
 The [Logrinse Action](ACTION.md) writes a separate redacted file on the runner and shows counts in the job summary. It can fail the step on a likely secret. It never uploads the file. Capture both stdout and stderr directly to a file because an Action cannot take back text already printed by an earlier step.
 
-Try the [sample workflow](examples/logrinse.yml) with invented data. The [setup guide](ACTION.md) covers installation, custom terms, failure policies and how to use the output in another step.
+Add this step after creating `build.log` in the workspace.
+
+```yaml
+- uses: v33rd3v3l0p3r-google/logrinse@action-v1.0.0
+  id: rinse
+  with:
+    file: build.log
+    fail-on: secret
+```
+
+Use `${{ steps.rinse.outputs.path }}` to read the redacted file in a later step. Try the [sample workflow](.github/workflows/try-logrinse.yml) with invented data. The [setup guide](ACTION.md) covers failed builds, custom terms and all four outputs.
 
 ## Use from Node.js
 

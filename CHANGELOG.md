@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- Check build logs in GitHub Actions. The Action saves a redacted copy on the runner, shows category counts in the job summary and can fail the step on likely secrets or any match.
 - Selecting text in the browser sample now preserves the first double-click selection.
+
+## GitHub Action 1.0.0
+
+- Check build logs with `v33rd3v3l0p3r-google/logrinse@action-v1.0.0`. The [Action](ACTION.md) saves a redacted copy on the runner, shows category counts in the job summary and can fail the step on likely secrets or any match.
 
 ## 0.2.0
 

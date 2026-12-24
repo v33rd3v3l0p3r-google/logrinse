@@ -2,9 +2,15 @@
 
 Check a build log before anyone attaches it to a bug report. Logrinse runs on the runner, keeps the original intact and writes a separate text file. The job summary shows how many values it replaced in each category. No log text goes to the console, summary or step outputs.
 
-## Try the three-line demo
+## Try it without a checkout
 
-1. Copy `action.yml`, `action.js`, `redact.js` and `LICENSE` into `.github/actions/logrinse/` in a test repository. The Action uses the runner's Node.js 24 runtime with no npm install.
+Copy [this workflow](.github/workflows/try-logrinse.yml) to `.github/workflows/try-logrinse.yml` on your default branch. Select **Actions → Try published Logrinse → Run workflow**. The workflow uses invented data and checks the published Action with no repository permissions. Expect four replacements across three categories. It prints neither file.
+
+Logrinse runs on the runner's Node.js 24 runtime. It needs no npm install or API key. For a fixed revision, replace `action-v1.0.0` in the examples with the full commit SHA from the [tag](https://github.com/v33rd3v3l0p3r-google/logrinse/tree/action-v1.0.0).
+
+## Try the three-line demo from a local copy
+
+1. Copy `action.yml`, `action.js`, `redact.js` and `LICENSE` into `.github/actions/logrinse/` in a test repository.
 2. Copy `examples/logrinse.yml` to `.github/workflows/logrinse-demo.yml`. If you have the starter ZIP, extract its contents at the root of the test repository instead of copying files individually.
 3. Commit the files on the default branch. Under **Actions**, choose **Try Logrinse** and **Run workflow**.
 
@@ -21,7 +27,7 @@ Add these steps after checkout and project setup in a Linux job. Adjust the test
 - name: Check test output
   if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
   id: rinse
-  uses: ./.github/actions/logrinse
+  uses: v33rd3v3l0p3r-google/logrinse@action-v1.0.0
   with:
     file: build.log
     fail-on: secret
