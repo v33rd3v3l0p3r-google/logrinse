@@ -12,6 +12,15 @@ Clean a stack trace before you paste it into a public issue. Logrinse replaces c
 
 ![A sample checkout error with seven highlighted details and their replacements](https://raw.githubusercontent.com/v33rd3v3l0p3r-google/logrinse/main/docs/preview.png)
 
+<details>
+<summary>What happens when the same address appears twice? Watch the 10-second demo.</summary>
+
+![A sample log replaces an email and password and labels both appearances of the same IP address as IP_1.](https://raw.githubusercontent.com/v33rd3v3l0p3r-google/logrinse/main/docs/logrinse-demo.gif)
+
+The retry and failure still point to the same server. You can follow the sequence without sharing the address.
+
+</details>
+
 ## Why keep the numbers?
 
 ```text
