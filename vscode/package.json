@@ -1,0 +1,51 @@
+{
+  "name": "logrinse",
+  "displayName": "Logrinse",
+  "publisher": "v33rd3v3l0p3r-google",
+  "version": "0.1.0",
+  "description": "Preview a redacted selection or log beside its source, then copy it as text or Markdown for a bug report.",
+  "license": "MIT",
+  "icon": "icon.png",
+  "homepage": "https://v33rd3v3l0p3r-google.github.io/logrinse/",
+  "repository": { "type": "git", "url": "https://github.com/v33rd3v3l0p3r-google/logrinse.git" },
+  "bugs": { "url": "https://github.com/v33rd3v3l0p3r-google/logrinse/issues" },
+  "categories": ["Other"],
+  "keywords": ["logs", "redaction", "privacy", "stack trace", "markdown"],
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./vscode/extension.js",
+  "extensionKind": ["ui"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true },
+    "virtualWorkspaces": { "supported": true }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "logrinse.redactSelection", "title": "Redact Selection", "category": "Logrinse" },
+      { "command": "logrinse.redactDocument", "title": "Redact Entire Document", "category": "Logrinse" },
+      { "command": "logrinse.trySample", "title": "Try Sample Log", "category": "Logrinse" },
+      { "command": "logrinse.mask", "title": "Mask All Occurrences in New Preview", "category": "Logrinse", "icon": "$(eye-closed)" },
+      { "command": "logrinse.copy", "title": "Copy Preview as Text", "category": "Logrinse", "icon": "$(copy)" },
+      { "command": "logrinse.copyMarkdown", "title": "Copy Preview as Markdown", "category": "Logrinse", "icon": "$(markdown)" },
+      { "command": "logrinse.next", "title": "Go to Next Replacement", "category": "Logrinse", "icon": "$(arrow-down)" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "logrinse.redactSelection", "when": "editorHasSelection && resourceScheme != logrinse", "group": "9_cutcopypaste@8" },
+        { "command": "logrinse.mask", "when": "editorHasSelection && resourceScheme == logrinse", "group": "9_cutcopypaste@8" }
+      ],
+      "editor/title": [
+        { "command": "logrinse.next", "when": "resourceScheme == logrinse", "group": "navigation@1" },
+        { "command": "logrinse.copy", "when": "resourceScheme == logrinse", "group": "navigation@2" },
+        { "command": "logrinse.copyMarkdown", "when": "resourceScheme == logrinse", "group": "navigation@3" }
+      ],
+      "commandPalette": [
+        { "command": "logrinse.redactSelection", "when": "resourceScheme != logrinse" },
+        { "command": "logrinse.redactDocument", "when": "resourceScheme != logrinse" },
+        { "command": "logrinse.mask", "when": "resourceScheme == logrinse && editorHasSelection" },
+        { "command": "logrinse.copy", "when": "resourceScheme == logrinse" },
+        { "command": "logrinse.copyMarkdown", "when": "resourceScheme == logrinse" },
+        { "command": "logrinse.next", "when": "resourceScheme == logrinse" }
+      ]
+    }
+  }
+}

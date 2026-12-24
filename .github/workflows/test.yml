@@ -19,6 +19,8 @@ jobs:
           package-manager-cache: false
       - run: node --test
       - run: node build.js
+      - run: node scripts/build-vscode.js
+      - run: node --check dist/vscode/vscode/extension.js
       - run: git diff --exit-code -- logrinse.html docs/index.html
       - name: Redact the sample with the local action
         id: rinse

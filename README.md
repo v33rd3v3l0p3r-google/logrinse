@@ -8,7 +8,7 @@ Clean a stack trace before you paste it into a public issue. Logrinse replaces c
 
 [Report a missed or incorrect match](https://github.com/v33rd3v3l0p3r-google/logrinse/issues/new?template=detection.md) with made-up data, or [pick a first issue](https://github.com/v33rd3v3l0p3r-google/logrinse/contribute).
 
-[Use the GitHub Action](ACTION.md) to check a build log for sensitive data before sharing it.
+[Install for VS Code](https://github.com/v33rd3v3l0p3r-google/logrinse/releases/tag/vscode-v0.1.0) · [GitHub Action](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/ACTION.md) · [Node.js package](https://www.npmjs.com/package/logrinse)
 
 ![A sample checkout error with seven highlighted details and their replacements](https://raw.githubusercontent.com/v33rd3v3l0p3r-google/logrinse/main/docs/preview.png)
 
@@ -32,11 +32,19 @@ The first and last lines refer to the same host. The file and line number still 
 
 The page processes text locally. It has no analytics, external assets or application storage. The original stays visible in the left pane. Your clipboard, browser extensions, downloads and screenshots are outside the app's control.
 
+## Redact a selection in VS Code
+
+Download [Logrinse for desktop VS Code](https://github.com/v33rd3v3l0p3r-google/logrinse/releases/download/vscode-v0.1.0/logrinse-0.1.0.vsix) and choose **Extensions: Install from VSIX…** in the Command Palette. Run **Logrinse: Try Sample Log** to try the tool without opening your files.
+
+Select an excerpt and right-click **Redact Selection**. Even if you select just `fictional` in `password=fictional-value`, the preview shows `[SECRET_1]` because Logrinse checks the full document for context. Review the read-only preview, then use **Copy Preview as Markdown** for a bug report. See the [editor guide](https://github.com/v33rd3v3l0p3r-google/logrinse/tree/main/vscode) for custom masks and limits.
+
 ## Use the command line
 
 With Node.js 20 or newer, run Logrinse on a local file or pipe text into it.
 
 ```sh
+echo "retry 192.0.2.1 failed 192.0.2.1" | npx logrinse@0.2.0
+# retry [IP_1] failed [IP_1]
 npx logrinse --help
 npx logrinse server.log > clean.log
 echo "Contact demo@example.org" | npx logrinse

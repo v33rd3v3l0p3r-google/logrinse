@@ -4,6 +4,10 @@
 
 - Selecting text in the browser sample now preserves the first double-click selection.
 
+## VS Code extension 0.1.0
+
+- Review a selected excerpt or a full document in a separate preview. Jump between replacements, mask extra phrases and copy the result as text or fenced Markdown.
+
 ## GitHub Action 1.0.0
 
 - Check build logs with `v33rd3v3l0p3r-google/logrinse@action-v1.0.0`. The [Action](ACTION.md) saves a redacted copy on the runner, shows category counts in the job summary and can fail the step on likely secrets or any match.

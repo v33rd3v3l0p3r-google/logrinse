@@ -40,6 +40,14 @@ Here is how to reproduce the existing passphrase rule when adding a similar cred
 - `web/app.js` uses text nodes to display untrusted log content. Keep the page offline and avoid injecting HTML.
 - `build.js` combines the engine, sample, and files in `web/`. Edit those sources instead of editing the generated HTML directly.
 
+## Test the VS Code extension
+
+Run `node scripts/build-vscode.js` to stage the extension under `dist/vscode`. The build copies the shared engine and fictional sample. Edit the sources in `vscode/` and rebuild before testing again.
+
+For an interactive run, use `code --extensionDevelopmentPath="$PWD/dist/vscode"` from the repository root in Bash or PowerShell. Run **Logrinse: Try Sample Log**. For the editor integration tests, add `--extensionTestsPath="$PWD/vscode/host-suite.js"` and use an empty profile and extensions directory. The tests exercise previews, navigation and manual masks without using the system clipboard.
+
+To make the installer, run `npx --yes @vscode/vsce@4.1.1 package --no-dependencies` from the staged directory. Check the printed file list before sharing the VSIX.
+
 ## Check a pull request
 
 Describe the log format and the behavior before and after your change. Include both a positive and negative test. Check that long, non-matching lines remain fast. For interface changes, test paste, open, clear, rule toggles, custom text, Markdown with embedded backticks, and download on a narrow screen. Use synthetic data throughout.
