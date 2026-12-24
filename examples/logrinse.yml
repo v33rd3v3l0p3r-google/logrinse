@@ -1,0 +1,30 @@
+name: Try Logrinse
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Write a fictional log
+        run: |
+          printf '%s\n' 'retry 192.0.2.1' 'failed 192.0.2.1' 'owner demo@example.org' > build.log
+      - name: Redact the file
+        id: rinse
+        uses: ./.github/actions/logrinse
+        with:
+          file: build.log
+          fail-on: secret
+      - name: Verify three replacements without printing the file
+        env:
+          CLEAN_FILE: ${{ steps.rinse.outputs.path }}
+          COUNT: ${{ steps.rinse.outputs.count }}
+        run: |
+          test "$COUNT" = "3"
+          test -f "$CLEAN_FILE"
+          grep -Fxq 'retry [IP_1]' "$CLEAN_FILE"
+          grep -Fxq 'failed [IP_1]' "$CLEAN_FILE"
+          grep -Fxq 'owner [EMAIL_1]' "$CLEAN_FILE"

@@ -35,6 +35,7 @@ Here is how to reproduce the existing passphrase rule when adding a similar cred
 - `redact.js` collects start and end offsets in the original string. A rule with a capture group masks only the captured value. Use non-capturing groups for syntax.
 - Overlapping spans merge before replacement. Identical values share an alias within each category for that scan. Counts represent replacement occurrences.
 - `cli.js` implements file input, stdin, reporting and exit codes.
+- `action.yml` describes the GitHub Action. `action.js` reads files on the runner and reports only the output path and counts or flags. Never log file contents or exception details. Run `node --test test/action.test.js` for the local runner tests. CI also runs the Action on the sample and checks all four outputs with `scripts/check-action.js`.
 - `markdown.js` formats the redacted result for both the browser and CLI.
 - `web/app.js` uses text nodes to display untrusted log content. Keep the page offline and avoid injecting HTML.
 - `build.js` combines the engine, sample, and files in `web/`. Edit those sources instead of editing the generated HTML directly.
