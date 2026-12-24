@@ -155,7 +155,10 @@ $('clear').onclick = () => {
   render();
   raw.focus();
 };
-raw.onfocus = () => { if (raw.value === sample) raw.select(); };
+// Selecting the whole sample on focus swallows the first double-click on a word.
+raw.onpaste = () => {
+  if (raw.value === sample && raw.selectionStart === raw.selectionEnd) raw.select();
+};
 $('upload').onclick = () => $('file').click();
 async function load(file) {
   if (!file) return;
