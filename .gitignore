@@ -7,3 +7,5 @@ node_modules/
 terms.txt
 .DS_Store
 Thumbs.db
+/dist/
+*.vsix
