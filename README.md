@@ -4,6 +4,10 @@ Clean a stack trace before you paste it into a public issue. Logrinse replaces c
 
 [Open Logrinse in your browser](https://v33rd3v3l0p3r-google.github.io/logrinse/) or [download the offline app](https://github.com/v33rd3v3l0p3r-google/logrinse/raw/refs/heads/main/logrinse.html). The sample uses fictional data. No server, account or package installation is needed to use the downloaded file.
 
+**Try it in 20 seconds.** In the sample, select `shop` in the first Windows path and click **Mask selection**. Both paths change, while the file names and line numbers stay readable. Open **Custom text** to undo the mask.
+
+[Report a missed or incorrect match](https://github.com/v33rd3v3l0p3r-google/logrinse/issues/new?template=detection.md) with made-up data, or [pick a first issue](https://github.com/v33rd3v3l0p3r-google/logrinse/contribute).
+
 ![A sample checkout error with seven highlighted details and their replacements](https://raw.githubusercontent.com/v33rd3v3l0p3r-google/logrinse/main/docs/preview.png)
 
 ## Why keep the numbers?
@@ -19,9 +23,9 @@ The first and last lines refer to the same host. The file and line number still 
 
 ## Review a log
 
-1. Click **Clear** and paste text, or drop a UTF-8 text file up to 1 MiB.
+1. Click **Clear** and paste text, or drop a UTF-8 text file up to 1 MiB. Clear also removes custom terms.
 2. Review orange matches and green replacements. Turning off a rule can expose the original values.
-3. Add hostnames, project IDs or names under **Custom text**, one exact, case-sensitive phrase per line.
+3. Select a phrase on one line and click **Mask selection**. You can also add up to 100 phrases under **Custom text**, one exact, case-sensitive phrase per line.
 4. Review the complete result, then download it or use **Copy as Markdown** for a fenced GitHub code block.
 
 The page processes text locally. It has no analytics, external assets or application storage. The original stays visible in the left pane. Your clipboard, browser extensions, downloads and screenshots are outside the app's control.
@@ -41,6 +45,7 @@ For regular use, install once with `npm install --global logrinse` and run `logr
 ```sh
 node cli.js examples/demo.log
 node cli.js --json examples/demo.log
+node cli.js --markdown examples/demo.log
 node cli.js --check examples/demo.log
 node cli.js --keep IP --terms terms.txt server.log > clean.log
 ```
@@ -51,21 +56,33 @@ Omit the input path to read piped text. Use a different output file so shell red
 | --- | --- |
 | `--check` | Print only match counts to stderr. Exit 1 for findings, 0 for none. The demo intentionally returns 1. |
 | `--json` | Print a JSON object with `text` and `counts`. |
+| `--markdown` | Print a fenced code block for GitHub, even if your input contains backticks. Choose only one output mode. |
 | `--keep TYPE` | Skip EMAIL, USER, IP or SECRET. Repeat as needed. |
 | `--terms FILE` | Also mask literal strings, one per line. |
 
 Usage and file errors return 2. The CLI reads the entire input into memory. Split large logs before scanning. Both interfaces stop at more than 50,000 candidate matches.
 
+## Use from Node.js
+
+```js
+const { redact } = require('logrinse');
+const { text, counts } = redact('peer=2001:db8::2 order=demo-42', { terms: ['demo-42'] });
+// text is 'peer=[IP_1] order=[CUSTOM_1]'
+// counts is { IP: 1, CUSTOM: 1 }
+```
+
+The result also has `spans`, an array with the type, alias and original string offsets for each replacement. Use `skip: ['IP']` to leave both IPv4 and IPv6 visible.
+
 ## Coverage and limits
 
 | Rule | Examples |
 | --- | --- |
-| Secrets | Common authorization headers, cookies, credential assignments, URL credentials, token prefixes, JWT-shaped strings and PEM private key blocks |
+| Secrets | Common authorization headers, cookie lines and quoted cookie strings, credential assignments, URL credentials, token prefixes, JWT-shaped strings and PEM private key blocks |
 | Emails | Common ASCII email addresses |
 | Usernames | Home directory names in Windows, macOS and Linux paths |
-| IP addresses | Dotted IPv4 addresses, preserving port numbers |
+| IP addresses | IPv4 and IPv6, including compressed, scoped and IPv4-mapped IPv6 addresses. Brackets, ports and CIDR suffixes stay in place. |
 
-**Always review the result.** Matching is heuristic. It can miss IPv6, encoded values, uncommon credential formats, personal data and copies of a secret outside a recognized context. It can also hide harmless version numbers or the rest of a query string. Output is for reading and may no longer parse as structured data. A clean check alone cannot establish that a log is safe to publish.
+**Always review the result.** Matching is heuristic. It can miss encoded values, arrays of cookies, uncommon credential formats, personal data and copies of a secret outside a recognized context. It can also hide harmless version numbers or the rest of a query string. Aliases match exact text, so two spellings of an IPv6 address can get different labels. Output is for reading and may no longer parse as structured data. A clean check alone cannot establish that a log is safe to publish.
 
 ## Development
 

@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const paths = {
+  feedback: 'M21 15a3 3 0 0 1-3 3H9l-6 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3zM8 9h8M8 13h5',
   shield: 'M12 3 4 6v6q0 6 8 10 8-4 8-10V6z M8.5 12l2.5 2.5 5-5',
   help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.1',
   upload: 'M12 15V3m-5 5 5-5 5 5M4 15v5h16v-5',
@@ -69,6 +70,26 @@ function highlight(node, text) {
   mark.textContent = text;
   node.append(mark);
 }
+function selection() {
+  return raw.value.slice(raw.selectionStart, raw.selectionEnd);
+}
+function updateMask() {
+  const word = selection();
+  $('mask').disabled = !result || !word.trim() || /[\r\n]/.test(word);
+}
+raw.addEventListener('select', updateMask);
+document.addEventListener('selectionchange', updateMask);
+$('mask').onclick = () => {
+  const word = selection();
+  if (!word.trim() || /[\r\n]/.test(word) || !result) return;
+  const terms = $('terms').value.split('\n').filter(Boolean);
+  if (terms.includes(word)) return notify('Already in Custom text.');
+  if (terms.length >= 100) return notify('Use up to 100 custom terms.');
+  $('terms').value = [...terms, word].join('\n');
+  raw.setSelectionRange(raw.selectionEnd, raw.selectionEnd);
+  render();
+  notify(result ? 'All exact matches masked. Edit Custom text to undo.' : 'Review Custom text to fix the scan error.');
+};
 function render() {
   let input = raw.value;
   let counts = {}, spans = [];
@@ -104,6 +125,7 @@ function render() {
   $('total').textContent = error || spans.length + ' redacted';
   $('total').style.background = error ? '#ffe5d6' : '';
   for (const id of ['copy', 'save', 'markdown']) $(id).disabled = !result;
+  updateMask();
   for (const [type, btn] of Object.entries(buttons)) {
     const custom = type === 'CUSTOM';
     if (custom) btn.setAttribute('aria-expanded', !$('customBox').hidden);
@@ -124,6 +146,10 @@ $('reset').onclick = () => {
   render();
 };
 $('clear').onclick = () => {
+  if (raw.value) {
+    $('terms').value = '';
+    $('customBox').hidden = true;
+  }
   raw.value = raw.value ? '' : sample;
   clean.scrollTop = clean.scrollLeft = 0;
   render();
@@ -147,6 +173,8 @@ document.ondragover = e => e.preventDefault();
 document.ondrop = e => { e.preventDefault(); load(e.dataTransfer.files[0]); };
 $('help').onclick = () => $('guide').showModal();
 $('close').onclick = () => $('guide').close();
+$('feedback').onclick = () => $('contribute').showModal();
+$('dismiss').onclick = () => $('contribute').close();
 const support = $('support-dialog');
 if (location.protocol === 'file:') {
   const button = document.createElement('button');
@@ -167,13 +195,7 @@ window.addEventListener('hashchange', followSupportLink);
 followSupportLink();
 async function copy(markdown) {
   if (!result) return;
-  let text = result;
-  if (markdown) {
-    let width = 3;
-    for (const match of result.matchAll(/`+/g)) width = Math.max(width, match[0].length + 1);
-    const fence = '`'.repeat(width);
-    text = fence + 'text\n' + result + '\n' + fence;
-  }
+  const text = markdown ? LogrinseMarkdown(result) : result;
   try {
     await navigator.clipboard.writeText(text);
     notify(markdown ? 'Markdown copied' : 'Clean log copied');

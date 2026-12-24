@@ -1,7 +1,7 @@
 {
   "name": "logrinse",
-  "version": "0.1.1",
-  "description": "Review and redact sensitive details in logs before sharing them.",
+  "version": "0.2.0",
+  "description": "Redact secrets, emails, usernames and IP addresses in logs locally before sharing bug reports.",
   "license": "MIT",
   "homepage": "https://v33rd3v3l0p3r-google.github.io/logrinse/",
   "funding": "https://v33rd3v3l0p3r-google.github.io/logrinse/#support",
@@ -10,8 +10,8 @@
     "url": "git+https://github.com/v33rd3v3l0p3r-google/logrinse.git"
   },
   "bugs": { "url": "https://github.com/v33rd3v3l0p3r-google/logrinse/issues" },
-  "keywords": ["log-redaction", "privacy", "cli", "pii", "logs", "offline"],
-  "files": ["cli.js", "redact.js", "logrinse.html", "SECURITY.md"],
+  "keywords": ["log-redaction", "privacy", "cli", "pii", "logs", "offline", "markdown", "ipv6", "developer-tools"],
+  "files": ["cli.js", "redact.js", "markdown.js", "logrinse.html", "SECURITY.md", "CHANGELOG.md"],
   "publishConfig": { "access": "public", "registry": "https://registry.npmjs.org/" },
   "bin": { "logrinse": "cli.js" },
   "main": "redact.js",
