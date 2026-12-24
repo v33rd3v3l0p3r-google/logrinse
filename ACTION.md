@@ -4,7 +4,7 @@ Check a build log before anyone attaches it to a bug report. Logrinse runs on th
 
 ## Try it without a checkout
 
-Copy [this workflow](.github/workflows/try-logrinse.yml) to `.github/workflows/try-logrinse.yml` on your default branch. Select **Actions → Try published Logrinse → Run workflow**. The workflow uses invented data and checks the published Action with no repository permissions. Expect four replacements across three categories. It prints neither file.
+Copy [this workflow](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/action-v1.0.0/.github/workflows/try-logrinse.yml) to `.github/workflows/try-logrinse.yml` on your default branch. Select **Actions → Try published Logrinse → Run workflow**. The workflow uses invented data and checks the published Action with no repository permissions. Expect four replacements across three categories.
 
 Logrinse runs on the runner's Node.js 24 runtime. It needs no npm install or API key. For a fixed revision, replace `action-v1.0.0` in the examples with the full commit SHA from the [tag](https://github.com/v33rd3v3l0p3r-google/logrinse/tree/action-v1.0.0).
 
