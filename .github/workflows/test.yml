@@ -19,3 +19,15 @@ jobs:
       - run: node --test
       - run: node build.js
       - run: git diff --exit-code -- logrinse.html docs/index.html
+      - name: Redact the sample with the local action
+        id: rinse
+        uses: ./
+        with:
+          file: examples/demo.log
+      - name: Check the action outputs
+        env:
+          CLEAN_FILE: ${{ steps.rinse.outputs.path }}
+          TOTAL: ${{ steps.rinse.outputs.count }}
+          COUNTS: ${{ steps.rinse.outputs.counts }}
+          HAS_SECRETS: ${{ steps.rinse.outputs.has-secrets }}
+        run: node scripts/check-action.js

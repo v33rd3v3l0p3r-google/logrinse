@@ -1,0 +1,28 @@
+name: Logrinse
+description: Redact a UTF-8 log on the runner and report match counts without posting the log.
+branding:
+  icon: eye-off
+  color: blue
+inputs:
+  file:
+    description: Log path relative to the workspace (up to 5 MiB).
+    required: true
+  terms-file:
+    description: Optional workspace file of additional literal phrases, one per line.
+    required: false
+  fail-on:
+    description: 'When to fail the step after scanning: never, secret, or any.'
+    required: false
+    default: never
+outputs:
+  path:
+    description: Absolute path of a new redacted text file in the runner temp directory.
+  count:
+    description: Total number of replacements, including repeated values.
+  counts:
+    description: JSON object of replacement counts by category, omitting zero counts.
+  has-secrets:
+    description: 'True if the SECRET rule matched. A false result cannot establish safety.'
+runs:
+  using: node24
+  main: action.js

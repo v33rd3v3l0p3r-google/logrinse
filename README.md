@@ -8,6 +8,8 @@ Clean a stack trace before you paste it into a public issue. Logrinse replaces c
 
 [Report a missed or incorrect match](https://github.com/v33rd3v3l0p3r-google/logrinse/issues/new?template=detection.md) with made-up data, or [pick a first issue](https://github.com/v33rd3v3l0p3r-google/logrinse/contribute).
 
+[Use the GitHub Action](ACTION.md) to check a build log for sensitive data before sharing it.
+
 ![A sample checkout error with seven highlighted details and their replacements](https://raw.githubusercontent.com/v33rd3v3l0p3r-google/logrinse/main/docs/preview.png)
 
 ## Why keep the numbers?
@@ -62,6 +64,12 @@ Omit the input path to read piped text. Use a different output file so shell red
 
 Usage and file errors return 2. The CLI reads the entire input into memory. Split large logs before scanning. Both interfaces stop at more than 50,000 candidate matches.
 
+## Check a build log in GitHub Actions
+
+The [Logrinse Action](ACTION.md) writes a separate redacted file on the runner and shows counts in the job summary. It can fail the step on a likely secret. It never uploads the file. Capture both stdout and stderr directly to a file because an Action cannot take back text already printed by an earlier step.
+
+Try the [sample workflow](examples/logrinse.yml) with invented data. The [setup guide](ACTION.md) covers installation, custom terms, failure policies and how to use the output in another step.
+
 ## Use from Node.js
 
 ```js
@@ -86,7 +94,7 @@ The result also has `spans`, an array with the type, alias and original string o
 
 ## Development
 
-In a [source checkout](https://github.com/v33rd3v3l0p3r-google/logrinse), run `node --test` for the engine and CLI. Rebuild the standalone page with `node build.js`. See the [contribution guide](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/CONTRIBUTING.md) for a walkthrough of a rule change and [security guidance](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/SECURITY.md) for reporting issues.
+In a [source checkout](https://github.com/v33rd3v3l0p3r-google/logrinse), run `node --test` for the engine, CLI and Action. Rebuild the standalone page with `node build.js`. See the [contribution guide](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/CONTRIBUTING.md) for a walkthrough of a rule change and [security guidance](https://github.com/v33rd3v3l0p3r-google/logrinse/blob/main/SECURITY.md) for reporting issues.
 
 ## Support
 

@@ -1,5 +1,10 @@
 # Changes
 
+## Unreleased
+
+- Check build logs in GitHub Actions. The Action saves a redacted copy on the runner, shows category counts in the job summary and can fail the step on likely secrets or any match.
+- Selecting text in the browser sample now preserves the first double-click selection.
+
 ## 0.2.0
 
 - Select a phrase in the original log to mask every exact occurrence. Manage those phrases under Custom text. Clear now removes custom phrases along with the original log.
